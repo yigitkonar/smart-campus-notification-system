@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İzmir Bakırçay Üniversitesi - Akıllı Kampüs Duyuru ve Bildirim Yönetim Sistemi</title>
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="İzmir Bakırçay Üniversitesi için Katmanlı Mimari ve Observer, Factory, Singleton Tasarım Desenleriyle Geliştirilmiş Akıllı Kampüs Duyuru Sistemi">
+    <meta name="author" content="Antigravity AI">
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            950: '#030712',
+                        },
+                        bakircay: {
+                            bg: '#002B49',
+                            gold: '#C5A059',
+                            lightgold: '#E8D2A6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 50% 0%, #0c1c30, #030712);
+            min-height: 100vh;
+            color: #f3f4f6;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-panel:hover {
+            border-color: rgba(14, 165, 233, 0.15);
+            box-shadow: 0 10px 40px -5px rgba(14, 165, 233, 0.05);
+        }
+        .glow-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, #0ea5e9, #0369a1);
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.5);
+            transform: translateY(-2px);
+        }
+        .glow-button:active {
+            transform: translateY(0);
+        }
+        .notification-toast {
+            animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .terminal-log {
+            font-family: 'Courier New', Courier, monospace;
+        }
+        /* Styling Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(14, 165, 233, 0.3);
+        }
+        .custom-checkbox:checked + span {
+            color: #38bdf8;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-brand-500 selection:text-white">
+    <!-- Grid Pattern Overlay for Premium Aesthetic -->
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#0ea5e908_1px,transparent_1px),linear-gradient(to_bottom,#0ea5e908_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 py-8 relative z-10">
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row justify-between items-center mb-10 border-b border-slate-800/80 pb-6 gap-6">
+            <div class="flex items-center gap-5">
+                <div class="w-16 h-16 bg-white rounded-2xl p-2 border border-slate-700/30 flex items-center justify-center shadow-xl shadow-brand-500/10 backdrop-blur-sm transition-transform hover:scale-105 duration-300">
+                    <img src="/static/logo.png" alt="Bakırçay Üniversitesi Logosu" class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">İzmir Bakırçay Üniversitesi</h1>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="h-[1px] w-8 bg-brand-400"></span>
+                        <p class="text-xs text-brand-400 uppercase tracking-widest font-bold">Akıllı Kampüs Bildirim Sistemi</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-xs text-slate-300 border border-slate-800 px-4 py-2 rounded-xl bg-slate-950/80 flex items-center gap-2 shadow-inner">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]"></span>
+                    FastAPI Engine Online
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Side: Administrator Announcement Publishing Form (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-32 h-32 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center text-brand-400 font-bold border border-brand-500/20">
+                            📣
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-100">Duyuru Yayınlama Paneli</h2>
+                    </div>
+
+                    <form id="announcementForm" class="space-y-4">
+                        <div>
+                            <label for="announcementCategory" class="block text-xs font-bold text-slate-400 tracking-wider mb-2">BİLDİRİM KATEGORİSİ</label>
+                            <select id="announcementCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition duration-300 cursor-pointer" required>
+                                <option value="Exam">📝 Sınav Duyurusu</option>
+                                <option value="Event">🎉 Etkinlik Duyurusu</option>
+                                <option value="General">ℹ️ Genel Duyuru</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="announcementTitle" class="block text-xs font-bold text-slate-400 tracking-wider mb-2">DUYURU BAŞLIĞI</label>
+                            <input type="text" id="announcementTitle" placeholder="Örn: Vize Sınav Yeri Değişikliği" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition duration-300 placeholder:text-slate-700" required minlength="3" maxlength="100">
+                        </div>
+
+                        <div>
+                            <label for="announcementContent" class="block text-xs font-bold text-slate-400 tracking-wider mb-2">DUYURU İÇERİĞİ</label>
+                            <textarea id="announcementContent" rows="4" placeholder="Duyuru detaylarını buraya yazınız..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition duration-300 placeholder:text-slate-700 resize-none" required minlength="5"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="announcementAuthor" class="block text-xs font-bold text-slate-400 tracking-wider mb-2">YAYINLAYAN AKADEMİSYEN / YETKİLİ</label>
+                            <input type="text" id="announcementAuthor" value="Prof. Dr. Ahmet Yılmaz" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-300 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition duration-300" required>
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="w-full glow-button text-white rounded-xl py-3.5 text-sm font-semibold tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-brand-500/10">
+                            <span>Duyuru Yayınla & Dağıt (Observer)</span>
+                            <span>⚡</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Side: User Simulator (7 cols) -->
+            <div class="lg:col-span-7 flex flex-col gap-6">
+                <!-- User Profile Selector & Preferences -->
+                <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-500/5 rounded-full blur-3xl pointer-events-none"></div>
+                    
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-6 border-b border-slate-850">
+                        <div>
+                            <div class="flex items-center gap-3 mb-1">
+                                <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center text-brand-400 font-bold border border-brand-500/20">
+                                    👥
+                                </div>
+                                <h2 class="text-lg font-bold text-slate-100">Kampüs Üye Simülasyonu</h2>
+                            </div>
+                            <p class="text-xs text-slate-400">Üye seçerek asenkron kanallardaki bildirim davranışlarını izleyin.</p>
+                        </div>
+                        
+                        <div class="w-full sm:w-auto">
+                            <select id="userSelector" class="w-full sm:w-64 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500 cursor-pointer shadow-inner">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Connection Status Badge -->
+                    <div class="flex items-center justify-between mb-6 bg-slate-950 border border-slate-850 rounded-xl px-4 py-3.5 shadow-inner">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-slate-400 tracking-wider">WebSocket Kanalı:</span>
+                            <span id="connectionBadge" class="text-xs px-3 py-1 rounded-full font-bold bg-red-500/10 text-red-400 flex items-center gap-2 border border-red-500/20">
+                                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                Çevrimdışı (Bağlantı Yok)
+                            </span>
+                        </div>
+                        <div class="text-xs text-slate-400 font-medium bg-slate-900 border border-slate-800 px-3 py-1 rounded-lg">
+                            Simülasyon ID: <span id="selectedUserId" class="font-bold text-brand-400">-</span>
+                        </div>
+                    </div>
+
+                    <!-- User Preferences Form -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Channels Preference -->
+                        <div class="bg-slate-950/60 p-5 rounded-xl border border-slate-900 shadow-inner">
+                            <h3 class="text-xs font-extrabold text-slate-400 tracking-widest mb-4 flex items-center gap-1.5">
+                                <span>📡</span> BİLDİRİM KANALLARI
+                            </h3>
+                            <div class="space-y-3" id="channelsContainer">
+                                <label class="flex items-center gap-3 text-sm cursor-pointer text-slate-300 hover:text-white group">
+                                    <input type="checkbox" id="pref-email" value="email" class="custom-checkbox rounded bg-slate-950 border-slate-800 text-brand-500 focus:ring-0 focus:ring-offset-0 transition cursor-pointer w-4 h-4">
+                                    <span class="transition-colors group-hover:text-slate-100">✉️ E-posta Bildirimi</span>
+                                </label>
+                                <label class="flex items-center gap-3 text-sm cursor-pointer text-slate-300 hover:text-white group">
+                                    <input type="checkbox" id="pref-sms" value="sms" class="custom-checkbox rounded bg-slate-950 border-slate-800 text-brand-500 focus:ring-0 focus:ring-offset-0 transition cursor-pointer w-4 h-4">
+                                    <span class="transition-colors group-hover:text-slate-100">📱 SMS Bildirimi</span>
+                                </label>
+                                <label class="flex items-center gap-3 text-sm cursor-pointer text-slate-300 hover:text-white group">
+                                    <input type="checkbox" id="pref-push" value="push" class="custom-checkbox rounded bg-slate-950 border-slate-800 text-brand-500 focus:ring-0 focus:ring-offset-0 transition cursor-pointer w-4 h-4">
+                                    <span class="transition-colors group-hover:text-slate-100">🔔 Web Anlık Bildirimi</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Categories Preference -->
+                        <div class="bg-slate-950/60 p-5 rounded-xl border border-slate-900 shadow-inner">
+                            <h3 class="text-xs font-extrabold text-slate-400 tracking-widest mb-4 flex items-center gap-1.5">
+                                <span>🎯</span> İLGİ ALANLARI
+                            </h3>
+                            <div class="space-y-3" id="categoriesContainer">
+                                <label class="flex items-center gap-3 text-sm cursor-pointer text-slate-300 hover:text-white group">
+                                    <input type="checkbox" id="pref-exam" value="Exam" class="custom-checkbox rounded bg-slate-950 border-slate-800 text-brand-500 focus:ring-0 focus:ring-offset-0 transition cursor-pointer w-4 h-4">
+                                    <span class="transition-colors group-hover:text-slate-100">📝 Sınav Duyuruları</span>
+                                </label>
+                                <label class="flex items-center gap-3 text-sm cursor-pointer text-slate-300 hover:text-white group">
+                                    <input type="checkbox" id="pref-event" value="Event" class="custom-checkbox rounded bg-slate-950 border-slate-800 text-brand-500 focus:ring-0 focus:ring-offset-0 transition cursor-pointer w-4 h-4">
+                                    <span class="transition-colors group-hover:text-slate-100">🎉 Etkinlik Duyuruları</span>
+                                </label>
+                                <label class="flex items-center gap-3 text-sm cursor-pointer text-slate-300 hover:text-white group">
+                                    <input type="checkbox" id="pref-general" value="General" class="custom-checkbox rounded bg-slate-950 border-slate-800 text-brand-500 focus:ring-0 focus:ring-offset-0 transition cursor-pointer w-4 h-4">
+                                    <span class="transition-colors group-hover:text-slate-100">ℹ️ Genel Duyurular</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Notification Inbox / Received Toast History -->
+                <div class="glass-panel p-6 rounded-2xl flex-grow flex flex-col min-h-[300px]">
+                    <div class="flex justify-between items-center mb-5 pb-3 border-b border-slate-800/60">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center text-brand-400 font-bold border border-brand-500/20">
+                                📥
+                            </div>
+                            <h2 class="text-md font-bold text-slate-100">Canlı Alınan Bildirimler (WebSocket)</h2>
+                        </div>
+                        <button id="clearInboxBtn" class="text-xs px-2.5 py-1 rounded bg-slate-950 hover:bg-slate-900 border border-slate-850 hover:text-slate-200 transition text-slate-400">Temizle</button>
+                    </div>
+
+                    <div id="notificationInbox" class="space-y-3.5 flex-grow overflow-y-auto max-h-[320px] pr-2">
+                        <!-- Dynamic notification card list -->
+                        <div id="emptyInboxMessage" class="flex flex-col items-center justify-center py-16 text-slate-600 text-center">
+                            <span class="text-4xl mb-3">📭</span>
+                            <p class="text-sm font-semibold text-slate-500">Kutunuz Boş</p>
+                            <p class="text-xs mt-1 text-slate-600">Bu üyeye uygun duyuru yayınlandığında burada anlık belirecektir.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simulation Logs Console (Wide Bottom) -->
+        <div class="mt-8">
+            <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg text-emerald-400">💻</span>
+                        <h2 class="text-md font-bold text-slate-250">Gözlemci & Altyapı Gönderim Günlükleri (Factory Logs)</h2>
+                    </div>
+                    <span class="text-[10px] text-emerald-400/90 border border-emerald-400/20 px-3 py-1 rounded-full bg-emerald-500/10 font-bold tracking-widest uppercase">Canlı Simülasyon</span>
+                </div>
+                <div id="consoleLogs" class="w-full h-44 bg-slate-950 border border-slate-850 rounded-xl p-4 overflow-y-auto text-xs text-emerald-400 terminal-log space-y-2.5 shadow-inner">
+                    <div class="text-slate-600">[Sistem] İzmir Bakırçay Üniversitesi Kampüs Bildirim Arayüzü Başarıyla Başlatıldı.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Floating Toasts Container -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full"></div>
+
+    <!-- Frontend logic script -->
+    <script>
+        // State variables
+        let users = [];
+        let currentUser = null;
+        let ws = null;
+        
+        // DOM Elements
+        const userSelector = document.getElementById('userSelector');
+        const connectionBadge = document.getElementById('connectionBadge');
+        const selectedUserId = document.getElementById('selectedUserId');
+        const notificationInbox = document.getElementById('notificationInbox');
+        const emptyInboxMessage = document.getElementById('emptyInboxMessage');
+        const clearInboxBtn = document.getElementById('clearInboxBtn');
+        const consoleLogs = document.getElementById('consoleLogs');
+        const toastContainer = document.getElementById('toastContainer');
+        const announcementForm = document.getElementById('announcementForm');
+        
+        // Preferences checkboxes
+        const prefEmail = document.getElementById('pref-email');
+        const prefSMS = document.getElementById('pref-sms');
+        const prefPush = document.getElementById('pref-push');
+        const prefExam = document.getElementById('pref-exam');
+        const prefEvent = document.getElementById('pref-event');
+        const prefGeneral = document.getElementById('pref-general');
+
+        // Fetch user preferences and initialize list
+        async function initApp() {
+            try {
+                const response = await fetch('/api/users');
+                users = await response.json();
+                
+                // Populate selector
+                userSelector.innerHTML = '';
+                users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = `${user.name} (${user.role} - No/Dep: ${user.details})`;
+                    userSelector.appendChild(option);
+                });
+
+                // Select first user and connect
+                if (users.length > 0) {
+                    selectUser(users[0].id);
+                }
+            } catch (err) {
+                console.error("Uygulama yüklenirken hata oluştu:", err);
+                logToConsole("❌ Sunucu ile bağlantı kurulamadı. FastAPI çalışıyor mu?", "text-red-400");
+            }
+        }
+
+        // Handle user selection
+        function selectUser(userId) {
+            userId = parseInt(userId);
+            currentUser = users.find(u => u.id === userId);
+            if (!currentUser) return;
+
+            selectedUserId.textContent = currentUser.id;
+
+            // Load checkbox states from preferences
+            prefEmail.checked = currentUser.preferences.channels.includes('email');
+            prefSMS.checked = currentUser.preferences.channels.includes('sms');
+            prefPush.checked = currentUser.preferences.channels.includes('push');
+            
+            prefExam.checked = currentUser.preferences.categories.includes('Exam');
+            prefEvent.checked = currentUser.preferences.categories.includes('Event');
+            prefGeneral.checked = currentUser.preferences.categories.includes('General');
+
+            // Handle WebSocket connection
+            connectWebSocket(userId);
+        }
+
+        // Web socket connection
+        function connectWebSocket(userId) {
+            if (ws) {
+                ws.close();
+            }
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/${userId}`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                connectionBadge.className = "text-xs px-3 py-1 rounded-full font-bold bg-emerald-500/10 text-emerald-400 flex items-center gap-2 border border-emerald-500/20 shadow-[0_0_8px_rgba(16,185,129,0.1)]";
+                connectionBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Aktif (Çevrimiçi)`;
+                logToConsole(`🔌 [WebSocket] <b>${currentUser.name}</b> çevrimiçi oldu. Gerçek zamanlı bildirim kanalı hazır.`, "text-sky-400");
+            };
+
+            ws.onclose = () => {
+                connectionBadge.className = "text-xs px-3 py-1 rounded-full font-bold bg-red-500/10 text-red-400 flex items-center gap-2 border border-red-500/20";
+                connectionBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>Çevrimdışı (Bağlantı Yok)`;
+                logToConsole(`🔌 [WebSocket] Bağlantı sonlandırıldı.`, "text-slate-500");
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === 'notification') {
+                    // It is a real notification meant for this user
+                    addNotificationToInbox(data);
+                    showFloatingToast(data);
+                } else if (data.type === 'simulation_log') {
+                    // It is a simulation log broadcasted by background senders (Factory)
+                    logToConsole(data.message, "text-emerald-400");
+                }
+            };
+        }
+
+        // Log simulation events inside UI Console
+        function logToConsole(message, cssClass = "text-slate-400") {
+            const time = new Date().toLocaleTimeString();
+            const logEl = document.createElement('div');
+            logEl.className = cssClass;
+            logEl.innerHTML = `<span class="text-slate-600">[${time}]</span> ${message}`;
+            consoleLogs.appendChild(logEl);
+            consoleLogs.scrollTop = consoleLogs.scrollHeight;
+        }
+
+        // Add received notification to right inbox panel
+        function addNotificationToInbox(notif) {
+            // Remove empty screen elements if they exist
+            const emptyEl = document.getElementById('emptyInboxMessage');
+            if (emptyEl) {
+                emptyEl.remove();
+            }
+
+            const catColors = {
+                'Exam': 'bg-amber-500/10 text-amber-400 border-amber-500/25',
+                'Event': 'bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/25',
+                'General': 'bg-cyan-500/10 text-cyan-400 border-cyan-500/25'
+            };
+            const catNames = {
+                'Exam': '📝 Sınav',
+                'Event': '🎉 Etkinlik',
+                'General': 'ℹ️ Genel'
+            };
+
+            const notifCard = document.createElement('div');
+            notifCard.className = "bg-slate-950/60 border border-slate-900 rounded-xl p-4.5 notification-toast hover:border-slate-800 hover:bg-slate-900/40 transition duration-300";
+            notifCard.innerHTML = `
+                <div class="flex justify-between items-start mb-2.5">
+                    <span class="text-xs px-2.5 py-0.5 rounded-full font-bold border ${catColors[notif.category] || 'bg-slate-500/10 text-slate-400 border-slate-500/20'}">
+                        ${catNames[notif.category] || notif.category}
+                    </span>
+                    <span class="text-[10px] text-slate-500 font-semibold">${new Date(notif.created_at).toLocaleTimeString()}</span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-200 mb-1.5">${notif.title}</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">${notif.content}</p>
+            `;
+            
+            notificationInbox.insertBefore(notifCard, notificationInbox.firstChild);
+        }
+
+        // Show a premium floating toast alert on bottom right
+        function showFloatingToast(notif) {
+            const toast = document.createElement('div');
+            toast.className = "bg-slate-950/95 border border-brand-500/30 text-white rounded-xl p-4.5 shadow-2xl flex gap-3.5 notification-toast border-l-4 border-l-brand-500 backdrop-blur-md";
+            
+            toast.innerHTML = `
+                <div class="text-xl">🔔</div>
+                <div class="flex-grow">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-extrabold text-brand-400 uppercase tracking-widest">YENİ BİLDİRİM</span>
+                        <button onclick="this.parentElement.parentElement.parentElement.remove()" class="text-slate-500 hover:text-slate-300 text-xs transition">✕</button>
+                    </div>
+                    <h5 class="text-sm font-bold mt-1 text-slate-100">${notif.title}</h5>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${notif.content.substring(0, 60)}...</p>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Automatically remove toast after 6 seconds
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2', 'transition-all', 'duration-500');
+                setTimeout(() => toast.remove(), 500);
+            }, 6000);
+        }
+
+        // Push preference changes back to FastAPI
+        async function savePreferences() {
+            if (!currentUser) return;
+
+            const selectedChannels = [];
+            if (prefEmail.checked) selectedChannels.push('email');
+            if (prefSMS.checked) selectedChannels.push('sms');
+            if (prefPush.checked) selectedChannels.push('push');
+
+            const selectedCategories = [];
+            if (prefExam.checked) selectedCategories.push('Exam');
+            if (prefEvent.checked) selectedCategories.push('Event');
+            if (prefGeneral.checked) selectedCategories.push('General');
+
+            try {
+                const response = await fetch(`/api/users/${currentUser.id}/preferences`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        channels: selectedChannels,
+                        categories: selectedCategories
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    // Update client side cache
+                    currentUser.preferences = result.preferences;
+                    logToConsole(`💾 <b>${currentUser.name}</b> tercihleri güncellendi: [${selectedChannels.join(', ')}] ve [${selectedCategories.join(', ')}]`, "text-brand-400");
+                }
+            } catch (err) {
+                console.error("Tercihler güncellenemedi:", err);
+                logToConsole("❌ Tercih güncellenirken hata oluştu.", "text-red-400");
+            }
+        }
+
+        // Handle publication of announcements
+        announcementForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            // Loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span>Yayınlanıyor...</span><span class="animate-spin">🌀</span>`;
+
+            const payload = {
+                title: document.getElementById('announcementTitle').value,
+                content: document.getElementById('announcementContent').value,
+                category: document.getElementById('announcementCategory').value,
+                author: document.getElementById('announcementAuthor').value
+            };
+
+            try {
+                const response = await fetch('/api/announcements', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    logToConsole(`📣 Yeni duyuru sisteme işlendi: "${payload.title}"`, "text-indigo-400");
+                    
+                    // Reset inputs but keep author
+                    document.getElementById('announcementTitle').value = '';
+                    document.getElementById('announcementContent').value = '';
+                    
+                    // Soft feedback animation on button
+                    submitBtn.className = "w-full glow-button bg-emerald-600 text-white rounded-xl py-3.5 text-sm font-semibold tracking-wide flex items-center justify-center gap-2";
+                    submitBtn.innerHTML = `<span>Başarıyla Yayınlandı!</span><span>✓</span>`;
+                    
+                    setTimeout(() => {
+                        submitBtn.className = "w-full glow-button text-white rounded-xl py-3.5 text-sm font-semibold tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-brand-500/10";
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                    }, 2000);
+                } else {
+                    throw new Error("Yayınlama başarısız.");
+                }
+            } catch (err) {
+                console.error(err);
+                logToConsole("❌ Duyuru yayınlanırken hata oluştu.", "text-red-400");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        // Toggle Event listeners
+        userSelector.addEventListener('change', (e) => selectUser(e.target.value));
+        
+        [prefEmail, prefSMS, prefPush, prefExam, prefEvent, prefGeneral].forEach(checkbox => {
+            checkbox.addEventListener('change', savePreferences);
+        });
+
+        clearInboxBtn.addEventListener('click', () => {
+            notificationInbox.innerHTML = `
+                <div id="emptyInboxMessage" class="flex flex-col items-center justify-center py-16 text-slate-600 text-center">
+                    <span class="text-4xl mb-3">📭</span>
+                    <p class="text-sm font-semibold text-slate-500">Kutunuz Boş</p>
+                    <p class="text-xs mt-1 text-slate-600">Bu üyeye uygun duyuru yayınlandığında burada anlık belirecektir.</p>
+                </div>
+            `;
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
